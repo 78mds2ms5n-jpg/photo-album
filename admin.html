@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>相册管理</title>
+<style>
+:root {
+  --bg: #fef9f0;
+  --card: #fff;
+  --accent: #e07a5f;
+  --accent-dark: #c0604a;
+  --text: #4a3728;
+  --text-light: #8b7355;
+  --border: #f0e6d8;
+  --shadow: 0 2px 16px rgba(139,115,85,0.12);
+  --radius: 14px;
+  --danger: #dc3545;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+/* Login */
+.login-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #fce4d6 0%, #f8c8b0 50%, #e07a5f 100%);
+}
+.login-card {
+  background: #fff;
+  padding: 40px;
+  border-radius: var(--radius);
+  box-shadow: 0 8px 40px rgba(139,115,85,0.2);
+  width: 380px;
+  max-width: 90vw;
+}
+.login-card h2 {
+  text-align: center;
+  margin-bottom: 28px;
+  font-size: 24px;
+  color: var(--accent);
+}
+.form-group { margin-bottom: 16px; }
+.form-group label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 14px;
+  color: var(--text-light);
+  font-weight: 500;
+}
+.form-group input {
+  width: 100%;
+  padding: 10px 14px;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  font-size: 15px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.form-group input:focus { border-color: var(--accent); }
+.btn {
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: var(--accent-dark); }
+.btn-text {
+  background: none;
+  border: none;
+  color: var(--accent);
+  cursor: pointer;
+  font-size: 13px;
+  text-align: center;
+  display: block;
+  margin: 12px auto 0;
+}
+.error-msg { color: var(--danger); font-size: 13px; text-align: center; margin-top: 8px; }
+
+/* Header */
+header {
+  background: linear-gradient(135deg, #f8c8b0 0%, #e07a5f 50%, #d46450 100%);
+  padding: 16px 0;
+  box-shadow: 0 2px 20px rgba(224,122,95,0.25);
+}
+.header-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.logo { font-size: 20px; font-weight: 700; color: #fff; }
+.header-actions { display: flex; gap: 12px; align-items: center; }
+.btn-sm {
+  padding: 6px 16px;
+  border-radius: 16px;
+  border: none;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-outline {
+  background: none;
+  border: 2px solid rgba(255,255,255,0.5);
+  color: #fff;
+}
+.btn-outline:hover { background: rgba(255,255,255,0.2); border-color: #fff; }
+
+/* Layout */
+.admin-layout {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 28px 24px 60px;
+  display: flex;
+  gap: 28px;
+}
+.sidebar {
+  width: 260px;
+  flex-shrink: 0;
+}
+.main-area { flex: 1; min-width: 0; }
+
+/* Sidebar */
+.sidebar-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 20px;
+}
+.sidebar-card h3 {
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text-light);
+  margin-bottom: 12px;
+}
+.album-list-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.15s;
+  margin-bottom: 4px;
+}
+.album-list-item:hover { background: var(--bg); }
+.album-list-item.active { background: #fef0ec; color: var(--accent); font-weight: 600; }
+.album-list-item .name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+.album-list-item .actions { display: flex; gap: 4px; flex-shrink: 0; margin-left: 8px; }
+.icon-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 14px;
+  padding: 4px 6px;
+  border-radius: 6px;
+  opacity: 0.4;
+  transition: all 0.15s;
+}
+.icon-btn:hover { opacity: 1; background: var(--bg); }
+.icon-btn.danger:hover { color: var(--danger); background: #fff0f0; }
+
+.add-album-row { display: flex; gap: 8px; margin-top: 12px; }
+.add-album-row input {
+  flex: 1;
+  padding: 8px 12px;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  font-size: 13px;
+  outline: none;
+}
+.add-album-row input:focus { border-color: var(--accent); }
+.btn-add {
+  padding: 8px 16px;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.btn-add:hover { background: var(--accent-dark); }
+
+/* Upload zone */
+.upload-zone {
+  background: var(--card);
+  border: 3px dashed var(--border);
+  border-radius: var(--radius);
+  padding: 40px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow);
+}
+.upload-zone:hover, .upload-zone.dragover {
+  border-color: var(--accent);
+  background: #fef5f2;
+}
+.upload-zone .icon { font-size: 40px; margin-bottom: 8px; }
+.upload-zone p { color: var(--text-light); font-size: 14px; }
+.upload-zone input[type="file"] { display: none; }
+
+/* Progress */
+.progress-bar {
+  width: 100%;
+  height: 6px;
+  background: var(--border);
+  border-radius: 3px;
+  margin-bottom: 16px;
+  overflow: hidden;
+  display: none;
+}
+.progress-bar.fill { background: var(--accent); height: 100%; width: 0; transition: width 0.2s; }
+
+/* Photos */
+.section-title { font-size: 16px; font-weight: 600; margin-bottom: 14px; }
+.photos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 12px;
+}
+.photo-card {
+  position: relative;
+  border-radius: var(--radius);
+  overflow: hidden;
+  aspect-ratio: 1;
+  background: linear-gradient(135deg, #fce4d6, #f8c8b0);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+}
+.photo-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.photo-card .delete-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(220,53,69,0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.2s;
+  color: #fff;
+  font-size: 28px;
+  font-weight: bold;
+}
+.photo-card:hover .delete-overlay { opacity: 1; }
+
+/* States */
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text-light);
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.empty-state .icon { font-size: 48px; margin-bottom: 12px; }
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #333;
+  color: #fff;
+  padding: 10px 24px;
+  border-radius: 20px;
+  font-size: 14px;
+  z-index: 999;
+  animation: fadeInUp 0.3s ease;
+}
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateX(-50%) translateY(10px); }
+  to { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+
+@media (max-width: 768px) {
+  .admin-layout { flex-direction: column; }
+  .sidebar { width: 100%; }
+  .photos-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+  .login-card { padding: 28px 24px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Login Screen -->
+<div id="loginScreen">
+  <div class="login-wrapper">
+    <div class="login-card">
+      <h2 id="loginTitle">相册管理登录</h2>
+      <div class="form-group">
+        <label>邮箱</label>
+        <input type="email" id="loginEmail" placeholder="your@email.com">
+      </div>
+      <div class="form-group">
+        <label>密码</label>
+        <input type="password" id="loginPassword" placeholder="输入密码">
+      </div>
+      <button class="btn btn-primary" id="loginBtn" onclick="handleLogin()">登录</button>
+      <div class="error-msg" id="loginError"></div>
+      <button class="btn-text" id="toggleMode" onclick="toggleAuthMode()">还没有账号？点击注册</button>
+    </div>
+  </div>
+</div>
+
+<!-- Admin Panel -->
+<div id="adminPanel" style="display:none">
+  <header>
+    <div class="header-inner">
+      <div class="logo">相册管理</div>
+      <div class="header-actions">
+        <a href="index.html" class="btn-sm btn-outline" style="text-decoration:none">查看相册</a>
+        <button class="btn-sm btn-outline" onclick="logout()">退出</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="admin-layout">
+    <aside class="sidebar">
+      <div class="sidebar-card">
+        <h3>我的相册</h3>
+        <div id="albumList"></div>
+        <div class="add-album-row">
+          <input type="text" id="newAlbumName" placeholder="新建相册名称..." onkeydown="if(event.key==='Enter')createAlbum()">
+          <button class="btn-add" onclick="createAlbum()">+ 新建</button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <div id="albumContent"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ====== 配置 ======
+const SUPABASE_URL = 'YOUR_SUPABASE_URL';
+const SUPABASE_KEY = 'YOUR_ANON_KEY';
+
+// ====== 状态 ======
+let authToken = null;
+let isSignup = false;
+let albums = [];
+let selectedAlbumId = null;
+let photos = [];
+
+// ====== 初始化 ======
+authToken = localStorage.getItem('pa_token');
+if (authToken) {
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('adminPanel').style.display = 'block';
+  loadAdmin();
+}
+
+// ====== 认证 ======
+function toggleAuthMode() {
+  isSignup = !isSignup;
+  document.getElementById('loginTitle').textContent = isSignup ? '注册管理员账号' : '相册管理登录';
+  document.getElementById('loginBtn').textContent = isSignup ? '注册' : '登录';
+  document.getElementById('toggleMode').textContent = isSignup ? '已有账号？点击登录' : '还没有账号？点击注册';
+  document.getElementById('loginError').textContent = '';
+}
+async function handleLogin() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const password = document.getElementById('loginPassword').value;
+  const errEl = document.getElementById('loginError');
+  errEl.textContent = '';
+  if (!email || !password) { errEl.textContent = '请填写邮箱和密码'; return; }
+  if (password.length < 6) { errEl.textContent = '密码至少6位'; return; }
+
+  const url = isSignup
+    ? `${SUPABASE_URL}/auth/v1/signup`
+    : `${SUPABASE_URL}/auth/v1/token?grant_type=password`;
+
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
+    });
+    const data = await res.json();
+    if (!res.ok) { errEl.textContent = data.msg || data.error_description || '操作失败'; return; }
+    if (isSignup && !data.access_token) {
+      errEl.textContent = '注册成功！请检查邮箱确认链接，然后回来登录。';
+      return;
+    }
+    authToken = data.access_token;
+    localStorage.setItem('pa_token', authToken);
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('adminPanel').style.display = 'block';
+    loadAdmin();
+  } catch(e) {
+    errEl.textContent = '网络错误，请重试';
+  }
+}
+function logout() {
+  localStorage.removeItem('pa_token');
+  authToken = null;
+  albums = [];
+  selectedAlbumId = null;
+  photos = [];
+  document.getElementById('adminPanel').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'block';
+  document.getElementById('loginEmail').value = '';
+  document.getElementById('loginPassword').value = '';
+}
+
+// ====== API 工具 ======
+async function api(method, path, body) {
+  const opts = {
+    method,
+    headers: {
+      'apikey': SUPABASE_KEY,
+      'Authorization': `Bearer ${authToken}`,
+      'Content-Type': 'application/json'
+    }
+  };
+  if (body) opts.body = JSON.stringify(body);
+  if (method === 'POST' || method === 'PATCH') {
+    opts.headers['Prefer'] = 'return=representation';
+  }
+
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, opts);
+  if (!res.ok) {
+    const err = await res.text();
+    throw new Error(err);
+  }
+  if (method === 'DELETE') return null;
+  return res.json();
+}
+
+async function uploadFile(file) {
+  const path = `${selectedAlbumId}/${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+  const res = await fetch(`${SUPABASE_URL}/storage/v1/object/photos/${path}`, {
+    method: 'POST',
+    headers: {
+      'apikey': SUPABASE_KEY,
+      'Authorization': `Bearer ${authToken}`,
+      'Content-Type': file.type || 'application/octet-stream'
+    },
+    body: file
+  });
+  if (!res.ok) {
+    const err = await res.text();
+    throw new Error(err);
+  }
+  return `${SUPABASE_URL}/storage/v1/object/public/photos/${path}`;
+}
+
+async function deleteStorageFile(url) {
+  const path = url.replace(`${SUPABASE_URL}/storage/v1/object/public/photos/`, '');
+  await fetch(`${SUPABASE_URL}/storage/v1/object/photos/${encodeURIComponent(path)}`, {
+    method: 'DELETE',
+    headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${authToken}` }
+  });
+}
+
+// ====== 加载管理数据 ======
+async function loadAdmin() {
+  try {
+    albums = await api('GET', 'albums?select=*&order=created_at.asc');
+    renderAlbumList();
+    if (albums.length > 0 && !selectedAlbumId) {
+      selectAlbum(albums[0].id);
+    } else if (selectedAlbumId) {
+      selectAlbum(selectedAlbumId);
+    } else {
+      document.getElementById('albumContent').innerHTML =
+        '<div class="empty-state"><div class="icon">📸</div><p>在左侧创建一个相册开始吧</p></div>';
+    }
+  } catch(e) {
+    toast('加载失败，请刷新页面');
+  }
+}
+
+// ====== 相册 CRUD ======
+async function createAlbum() {
+  const input = document.getElementById('newAlbumName');
+  const name = input.value.trim();
+  if (!name) return;
+  try {
+    await api('POST', 'albums', { name });
+    input.value = '';
+    await loadAdmin();
+    toast('相册已创建');
+  } catch(e) { toast('创建失败'); }
+}
+
+async function deleteAlbum(id) {
+  if (!confirm('确定删除这个相册及其所有照片？')) return;
+  try {
+    // 先删照片文件
+    const albumPhotos = await api('GET', `photos?select=url&album_id=eq.${id}`);
+    for (const p of albumPhotos) {
+      try { await deleteStorageFile(p.url); } catch(e) {}
+    }
+    await api('DELETE', `albums?id=eq.${id}`);
+    if (selectedAlbumId === id) selectedAlbumId = null;
+    await loadAdmin();
+    toast('相册已删除');
+  } catch(e) { toast('删除失败'); }
+}
+
+async function renameAlbum(id) {
+  const album = albums.find(a => a.id === id);
+  const name = prompt('新名称：', album?.name || '');
+  if (!name) return;
+  try {
+    await api('PATCH', `albums?id=eq.${id}`, { name });
+    await loadAdmin();
+    toast('已重命名');
+  } catch(e) { toast('重命名失败'); }
+}
+
+// ====== 相册列表渲染 ======
+function renderAlbumList() {
+  const el = document.getElementById('albumList');
+  if (albums.length === 0) {
+    el.innerHTML = '<div style="color:var(--text-light);font-size:13px;padding:8px 0">暂无相册</div>';
+    return;
+  }
+  el.innerHTML = albums.map(a => `
+    <div class="album-list-item${a.id === selectedAlbumId ? ' active' : ''}" onclick="selectAlbum(${a.id})">
+      <span class="name">${escapeHtml(a.name)}</span>
+      <span class="actions">
+        <button class="icon-btn" title="重命名" onclick="event.stopPropagation();renameAlbum(${a.id})">✎</button>
+        <button class="icon-btn danger" title="删除" onclick="event.stopPropagation();deleteAlbum(${a.id})">✕</button>
+      </span>
+    </div>
+  `).join('');
+}
+
+// ====== 选择相册 ======
+async function selectAlbum(id) {
+  selectedAlbumId = id;
+  renderAlbumList();
+  try {
+    photos = await api('GET', `photos?select=*&album_id=eq.${id}&order=created_at.desc`);
+  } catch(e) {
+    photos = [];
+  }
+  renderAlbumContent();
+}
+
+function renderAlbumContent() {
+  const album = albums.find(a => a.id === selectedAlbumId);
+  const el = document.getElementById('albumContent');
+  if (!album) return;
+
+  el.innerHTML = `
+    <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+      <div class="icon">📤</div>
+      <p>点击或拖拽照片到此处上传</p>
+      <input type="file" id="fileInput" accept="image/*" multiple onchange="handleFiles(this.files)" style="display:none">
+    </div>
+    <div class="progress-bar" id="progressBar"><div class="progress-bar fill" id="progressFill"></div></div>
+    <div class="section-title">${album.name} · ${photos.length} 张照片</div>
+    ${photos.length === 0
+      ? '<div class="empty-state"><div class="icon">🖼️</div><p>还没有照片，上传你的第一张照片吧</p></div>'
+      : `<div class="photos-grid">${photos.map(p => `
+          <div class="photo-card" onclick="previewPhoto('${p.url}')">
+            <img src="${p.url}" loading="lazy">
+            <div class="delete-overlay" onclick="event.stopPropagation();deletePhoto(${p.id}, '${p.url}')">🗑</div>
+          </div>
+        `).join('')}</div>`
+    }
+  `;
+
+  // 拖拽上传
+  const zone = document.getElementById('uploadZone');
+  if (zone) {
+    zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('dragover'); });
+    zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+    zone.addEventListener('drop', e => {
+      e.preventDefault();
+      zone.classList.remove('dragover');
+      handleFiles(e.dataTransfer.files);
+    });
+  }
+}
+
+// ====== 照片上传 ======
+async function handleFiles(files) {
+  if (!selectedAlbumId) { toast('请先选择一个相册'); return; }
+  if (!files.length) return;
+
+  const bar = document.getElementById('progressBar');
+  const fill = document.getElementById('progressFill');
+  bar.style.display = 'block';
+  fill.style.width = '0%';
+
+  let uploaded = 0;
+  for (const file of files) {
+    try {
+      const url = await uploadFile(file);
+      await api('POST', 'photos', { album_id: selectedAlbumId, url });
+    } catch(e) {
+      toast(`上传 ${file.name} 失败`);
+    }
+    uploaded++;
+    fill.style.width = (uploaded / files.length * 100) + '%';
+  }
+
+  bar.style.display = 'none';
+  await selectAlbum(selectedAlbumId);
+  if (uploaded > 0) toast(`成功上传 ${uploaded} 张照片`);
+  document.getElementById('fileInput').value = '';
+}
+
+// ====== 照片删除 ======
+async function deletePhoto(id, url) {
+  if (!confirm('确定删除这张照片？')) return;
+  try {
+    await api('DELETE', `photos?id=eq.${id}`);
+    try { await deleteStorageFile(url); } catch(e) {}
+    await selectAlbum(selectedAlbumId);
+    toast('已删除');
+  } catch(e) { toast('删除失败'); }
+}
+
+function previewPhoto(url) {
+  window.open(url, '_blank');
+}
+
+// ====== 工具 ======
+function escapeHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function toast(msg) {
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2500);
+}
+</script>
+
+</body>
+</html>
